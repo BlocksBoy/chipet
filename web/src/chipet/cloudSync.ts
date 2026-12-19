@@ -3,6 +3,7 @@
  */
 import {
   fetchChipetBem,
+  fetchChipetToken,
   fetchChipetFeed,
   fetchChipetLeaderboard,
   fetchChipetLocalPets,
@@ -15,6 +16,7 @@ import {
   postChipetNote,
   postChipetPetAgg,
   putChipetBem,
+  putChipetToken,
   putChipetLocalPets,
   putChipetPetStats,
   putChipetProfile,
@@ -22,6 +24,7 @@ import {
   type ChipetText,
 } from '../api.ts';
 import { bem } from './bem.ts';
+import { chipetToken } from './chipetToken.ts';
 import { social } from './social.ts';
 import { isChainPet, localChipet, type LocalPet } from './store.ts';
 import type { Address } from 'viem';
@@ -29,6 +32,7 @@ import { txt } from '../i18n.ts';
 
 let profileTimer: ReturnType<typeof setTimeout> | null = null;
 let bemTimer: ReturnType<typeof setTimeout> | null = null;
+let tokenTimer: ReturnType<typeof setTimeout> | null = null;
 let petsTimer: ReturnType<typeof setTimeout> | null = null;
 let hydrating = false;
 /** 正在 hydrate 时又切了钱包：结束后补拉这个地址 */
@@ -260,14 +264,16 @@ export const cloudSync = {
     // 取消 bindAccount/save 触发的待推送，避免用旧本地盖掉刚拉下的云端
     if (profileTimer) { clearTimeout(profileTimer); profileTimer = null; }
     if (bemTimer) { clearTimeout(bemTimer); bemTimer = null; }
+    if (tokenTimer) { clearTimeout(tokenTimer); tokenTimer = null; }
     if (petsTimer) { clearTimeout(petsTimer); petsTimer = null; }
     try {
       // 私有进度不等广场：两边并行
       if (!publicHydrated) void this.hydratePublic();
 
-      const [profile, bemState, petsState] = await Promise.all([
+      const [profile, bemState, tokenState, petsState] = await Promise.all([
         fetchChipetProfile(addr),
         fetchChipetBem(addr),
+        fetchChipetToken(addr),
         fetchChipetLocalPets(addr),
       ]);
 
@@ -293,6 +299,25 @@ export const cloudSync = {
             log: bemState.log as ReturnType<typeof bem.exportForCloud>['state']['log'],
           });
         }
+      }
+
+      if (tokenState) {
+        if (!tokenState.exists) {
+          chipetToken.migrateBemOnce();
+          const local = chipetToken.exportForCloud();
+          if (local.hasLocal) await putChipetToken({ address: addr, ...local.state });
+        } else {
+          chipetToken.applyCloud({
+            demoBal: tokenState.demoBal,
+            burned: tokenState.burned,
+            faucetDay: tokenState.faucetDay,
+            walkPassDay: tokenState.walkPassDay,
+            migratedBem: tokenState.migratedBem,
+            log: tokenState.log as ReturnType<typeof chipetToken.exportForCloud>['state']['log'],
+          });
+        }
+      } else {
+        chipetToken.migrateBemOnce();
       }
 
       if (petsState) {
@@ -344,6 +369,18 @@ export const cloudSync = {
       if (hydrating) return;
       const { state } = bem.exportForCloud();
       void putChipetBem({ address: addr, ...state });
+    }, 400);
+  },
+
+  scheduleTokenPush() {
+    if (hydrating) return;
+    const addr = wallet();
+    if (!addr) return;
+    if (tokenTimer) clearTimeout(tokenTimer);
+    tokenTimer = setTimeout(() => {
+      if (hydrating) return;
+      const { state } = chipetToken.exportForCloud();
+      void putChipetToken({ address: addr, ...state });
     }, 400);
   },
 

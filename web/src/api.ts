@@ -420,6 +420,27 @@ export async function putChipetBem(body: Partial<ChipetBemDto> & { address: stri
   return data?.ok && data.bem ? data.bem : null;
 }
 
+export interface ChipetTokenDto {
+  address: string;
+  demoBal: number;
+  burned: number;
+  faucetDay: string;
+  walkPassDay: string;
+  migratedBem: boolean;
+  log: { at: number; sku: string; price: number; via: 'demo' | 'chain'; note?: string }[];
+  updatedAt: number;
+  exists: boolean;
+}
+
+export async function fetchChipetToken(address: string): Promise<ChipetTokenDto | null> {
+  return apiGet(`/api/chipet/token?address=${encodeURIComponent(address)}`);
+}
+
+export async function putChipetToken(body: Partial<ChipetTokenDto> & { address: string }): Promise<ChipetTokenDto | null> {
+  const data = await apiSend<{ ok?: boolean; token?: ChipetTokenDto }>('/api/chipet/token', 'PUT', body);
+  return data?.ok && data.token ? data.token : null;
+}
+
 export async function fetchChipetLocalPets(address: string): Promise<{ pets: ChipetLocalPetDto[]; exists: boolean } | null> {
   const data = await apiGet<{ pets?: ChipetLocalPetDto[]; exists?: boolean }>(
     `/api/chipet/local-pets?address=${encodeURIComponent(address)}`,

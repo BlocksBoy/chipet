@@ -8,9 +8,10 @@ import { Link, go, useRoute } from '../router.tsx';
 import { both, txt, useT, type Txt } from '../i18n.ts';
 import { BATTLE_ENERGY } from '../chipet/store.ts';
 import { AUX_HEART_POWER, MOOD_HP, MOVES } from '../chipet/battle.ts';
-import { BEM_SKU_LIST, BOND_SLOTS_DEFAULT, BOND_SLOTS_MAX, FAUCET_AMOUNT } from '../chipet/bem.ts';
+import { BOND_SLOTS_DEFAULT, BOND_SLOTS_MAX } from '../chipet/bem.ts';
+import { CHIPET_FAUCET, CHIPET_SKU_LIST, CHIPET_TICKER, TAX_SPLIT } from '../chipet/chipetToken.ts';
 
-type SecId = 'overview' | 'hatch' | 'raise' | 'battle' | 'plaza' | 'walk' | 'dex' | 'lab' | 'crest' | 'shop' | 'network';
+type SecId = 'overview' | 'hatch' | 'raise' | 'battle' | 'plaza' | 'walk' | 'dex' | 'lab' | 'crest' | 'shop' | 'token' | 'network';
 
 const TOC: { id: SecId; label: Txt; icon: ComponentType<LucideProps> }[] = [
   { id: 'overview', label: both('总览', 'Overview'), icon: BookOpen },
@@ -22,7 +23,8 @@ const TOC: { id: SecId; label: Txt; icon: ComponentType<LucideProps> }[] = [
   { id: 'dex', label: both('图鉴', 'Dex'), icon: Cat },
   { id: 'lab', label: both('实验室', 'Lab'), icon: FlaskConical },
   { id: 'crest', label: both('副心脏', 'Aux heart'), icon: Trophy },
-  { id: 'shop', label: both('免费与 BEM', 'Free & BEM'), icon: Coins },
+  { id: 'shop', label: both('免费与 CHIPET', 'Free & CHIPET'), icon: Coins },
+  { id: 'token', label: both('代币经济', 'Token economy'), icon: Coins },
   { id: 'network', label: both('网络', 'Network'), icon: Cpu },
 ];
 
@@ -213,7 +215,7 @@ export function Guide() {
                 '同一枚电路永远是同一张脸；稀有度越高，心脏门数通常更大，对战体力也更厚。普通孵化永远免费；想保底珍奇见',
                 'The same circuit always maps to the same face. Higher rarity usually means a larger heart and more battle HP. Normal hatch stays free; for a guaranteed Fancy see ',
               )}
-              <button type="button" className="font-semibold text-copper-dim hover:text-copper" onClick={() => scrollTo('shop')}>{t('免费与 BEM', 'Free & BEM')}</button>
+              <button type="button" className="font-semibold text-copper-dim hover:text-copper" onClick={() => scrollTo('shop')}>{t('免费与 CHIPET', 'Free & CHIPET')}</button>
               {t('。', '.')}
             </Callout>
           </Sec>
@@ -229,8 +231,8 @@ export function Guide() {
               <Bullet>
                 <b className="font-semibold text-ink">{t('喂食', 'Feed')}</b>
                 {' · '}
-                {t('回能量。能量不够时不能进训练场。冷却中可用 BEM 快充，见', 'Restores energy. You cannot enter Training without enough energy. During cooldown you can BEM-refill — see ')}
-                <button type="button" className="font-semibold text-si-dim hover:text-si" onClick={() => scrollTo('shop')}>{t('免费与 BEM', 'Free & BEM')}</button>
+                {t('回能量。能量不够时不能进训练场。冷却中可用 CHIPET 快充，见', 'Restores energy. You cannot enter Training without enough energy. During cooldown you can CHIPET-refill — see ')}
+                <button type="button" className="font-semibold text-si-dim hover:text-si" onClick={() => scrollTo('shop')}>{t('免费与 CHIPET', 'Free & CHIPET')}</button>
                 {t('。', '.')}
               </Bullet>
               <Bullet>
@@ -324,7 +326,7 @@ export function Guide() {
                 <Fish className="mr-1 inline size-3.5 text-copper" />
                 <b className="font-semibold text-ink">{t('牵线', 'Link up')}</b>
                 {' · '}
-                {t(`花 1 条鱼干和邻居牵线（基础 ${BOND_SLOTS_DEFAULT} 位免费，可用 BEM 扩到 ${BOND_SLOTS_MAX}）。两颗心脏互相引用，串成合体电路。`, `Spend 1 fish treat to link with a neighbor (base ${BOND_SLOTS_DEFAULT} slots free; BEM expands up to ${BOND_SLOTS_MAX}). The two hearts reference each other as one fusion circuit.`)}
+                {t(`花 1 条鱼干和邻居牵线（基础 ${BOND_SLOTS_DEFAULT} 位免费，可用 CHIPET 扩到 ${BOND_SLOTS_MAX}）。两颗心脏互相引用，串成合体电路。`, `Spend 1 fish treat to link with a neighbor (base ${BOND_SLOTS_DEFAULT} slots free; CHIPET expands up to ${BOND_SLOTS_MAX}). The two hearts reference each other as one fusion circuit.`)}
               </Bullet>
               <Bullet>
                 <Hand className="mr-1 inline size-3.5 text-si" />
@@ -381,7 +383,7 @@ export function Guide() {
                 <Fish className="mr-1 inline size-3.5 text-copper" />
                 <b className="font-semibold text-ink">{t('鱼干入账', 'Treats')}</b>
                 {' · '}
-                {t('每圈结束时，捡到和收到的鱼干最多 5 条存进口袋，可以拿去广场送给邻居或牵线。', 'At the end of each walk up to 5 treats go into your pocket, ready to gift or link up on the Plaza.')}
+                {t('每圈结束时，捡到和收到的鱼干最多 5 条存进口袋；当天开过夜场则翻倍，最多 8 条。', 'At the end of each walk up to 5 treats go into your pocket; a night pass that day doubles them, up to 8.')}
               </Bullet>
               <Bullet>
                 <HeartPulse className="mr-1 inline size-3.5 text-copper" />
@@ -513,33 +515,34 @@ export function Guide() {
           <Sec
             id="shop"
             icon={Coins}
-            title={t('免费与 BEM：上头后再氪', 'Free & BEM: pay only when hooked')}
-            lead={t('核心闭环永远免费。BEM 只买更快、更稀有、多一个坑。', 'The core loop stays free forever. BEM only buys faster, rarer, or one more slot.')}
-            action={<Button size="sm" icon={Coins} onClick={() => go('/shop')}>{t('打开 BEM 商店', 'Open BEM Shop')}</Button>}
+            title={t('免费与 CHIPET：上头后再花', 'Free & CHIPET: spend only when hooked')}
+            lead={t('核心闭环永远免费。进阶消费花 CHIPET，花掉即销毁。', 'The core loop stays free forever. Premium spends burn CHIPET.')}
+            action={<Button size="sm" icon={Coins} onClick={() => go('/shop')}>{t('打开 CHIPET 商店', 'Open CHIPET Shop')}</Button>}
           >
             <Callout>
               {t(
-                '原则：先免费玩完整闭环（孵化、养成、对战、广场、图鉴、设计器）。玩上头了，再花 BEM 加速或冲稀有——不锁进度墙。',
-                'Principle: finish the free loop first (hatch, raise, battle, Plaza, Dex, Studio). When you are hooked, spend BEM to go faster or rarer — never behind a progress wall.',
+                '原则：先免费玩完整闭环（孵化、养成、对战、广场、遛猫、图鉴、设计器）。玩上头了，再花 CHIPET 加速、冲稀有或进夜场——不锁进度墙。',
+                'Principle: finish the free loop first (hatch, raise, battle, Plaza, walks, Dex, Studio). When you are hooked, spend CHIPET to go faster, rarer, or into night mode — never behind a progress wall.',
               )}
             </Callout>
             <div>
               <h4 className="font-display text-base font-bold text-ink">{t('永远免费', 'Always free')}</h4>
               <ul className="mt-2 space-y-2">
                 <Bullet>{t('普通孵化、喂食（有冷却）、通电玩耍', 'Normal hatch, feed (with cooldown), Power Play')}</Bullet>
-                <Bullet>{t('训练场常规对战（耗能量，不耗 BEM）', 'Regular Training battles (energy, not BEM)')}</Bullet>
+                <Bullet>{t('训练场常规对战（耗能量，不耗 CHIPET）', 'Regular Training battles (energy, not CHIPET)')}</Bullet>
+                <Bullet>{t('遛猫大道免费闲逛', 'Free strolls on Cat Boulevard')}</Bullet>
                 <Bullet>{t(`广场签到 / 拜访 / 牵线（基础 ${BOND_SLOTS_DEFAULT} 个线友位）`, `Plaza check-in / visits / linking (base ${BOND_SLOTS_DEFAULT} bond slots)`)}</Bullet>
                 <Bullet>{t('图鉴收集、实验室设计器', 'Dex collecting and the Lab Studio')}</Bullet>
               </ul>
             </div>
             <div>
-              <h4 className="font-display text-base font-bold text-ink">{t('四类氪金（价目与商店一致）', 'Four premium items (same prices as the Shop)')}</h4>
+              <h4 className="font-display text-base font-bold text-ink">{t('进阶消费（价目与商店一致，支付即销毁）', 'Premium spends (same prices as the Shop; payment burns)')}</h4>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {BEM_SKU_LIST.map((sku) => (
+                {CHIPET_SKU_LIST.map((sku) => (
                   <div key={sku.id} className="rounded-2xl bg-panel-2/70 px-3 py-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-display font-bold text-ink">{txt(sku.title)}</span>
-                      <Tag tone="copper">{sku.price} BEM</Tag>
+                      <Tag tone="copper">{sku.price} {CHIPET_TICKER}</Tag>
                     </div>
                     <p className="mt-1 text-xs text-mute">{txt(sku.desc)}</p>
                   </div>
@@ -548,19 +551,34 @@ export function Guide() {
             </div>
             <ul className="space-y-2">
               <Bullet>
-                {t(`演示余额：仅本地 fork 可每日领取 ${FAUCET_AMOUNT} 演示 BEM；主网连钱包后用链上余额。`, `Demo balance: claim ${FAUCET_AMOUNT} demo BEM once per day only on the local fork. On mainnet with a wallet, use on-chain BEM.`)}
+                {t(`代币发行前，每天可领 ${CHIPET_FAUCET} 演示 CHIPET。发行并配置合约后，主网购买把 CHIPET 转到销毁地址。`, `Before launch, claim ${CHIPET_FAUCET} demo CHIPET once a day. After the contract is set, mainnet purchases send CHIPET to the burn address.`)}
               </Bullet>
               <Bullet>
-                {t('切到 X Layer 并连上钱包后，商店会读该链真实 BEM 余额，购买优先走链上转账。', 'On X Layer with a wallet connected, the Shop reads that chain’s real BEM and prefers on-chain transfers.')}
+                {t('BEM 留作跨链入口，不再直接购买商品。', 'BEM stays the bridge on-ramp and no longer buys items directly.')}
               </Bullet>
               <Bullet>
-                {t('不对战门票、不强制连钱包才能养成。', 'No battle tickets, and raising never requires a wallet.')}
+                {t('常规对战不收门票。进阶场是可选项，不挡免费对战。', 'Regular battles have no ticket. Ranked bouts are optional and do not block free fights.')}
               </Bullet>
             </ul>
             <div className="flex flex-wrap gap-2 pt-1">
               <Button size="sm" icon={Coins} onClick={() => go('/shop')}>{t('去商店', 'Go to Shop')}</Button>
               <Button size="sm" variant="ghost" onClick={() => go('/')}>{t('先免费敲蛋', 'Hatch for free first')}</Button>
             </div>
+          </Sec>
+
+          <Sec
+            id="token"
+            icon={Coins}
+            title={t('代币经济：消耗、销毁与回流', 'Token economy: spend, burn, return')}
+            lead={t('参照作品发币模式：游戏币绑定 Chipet，交易税按发币时锁定的比例回流。', 'Modeled on work-bound launches: the game token is tied to Chipet, and trading tax returns on a split locked at launch.')}
+            action={<Button size="sm" icon={Coins} onClick={() => go('/token')}>{t('打开经济页', 'Open economy')}</Button>}
+          >
+            <ul className="space-y-2">
+              <Bullet>{t('消耗即销毁。限定蛋、快充、鱼干、线友位、夜场、进阶场都烧掉 CHIPET。', 'Spends burn. Premium eggs, refills, fish, bond slots, night passes and ranked bouts all burn CHIPET.')}</Bullet>
+              <Bullet>{t(`交易税：${TAX_SPLIT.prize}% 日榜奖池，${TAX_SPLIT.buyback}% 回购销毁，${TAX_SPLIT.creator}% 创作者。`, `Trading tax: ${TAX_SPLIT.prize}% daily prize pool, ${TAX_SPLIT.buyback}% buyback and burn, ${TAX_SPLIT.creator}% creator.`)}</Bullet>
+              <Bullet>{t('奖池按训练场胜场展示前 10 名候选。真正发奖要等奖池注资，现在不会打出代币。', 'The board shows the top 10 by training wins. Payouts wait until the pool is funded; no tokens are sent yet.')}</Bullet>
+              <Bullet>{t('真正发币在 TapeLaunch / IGNIX 完成，需要另行确认。', 'The actual launch happens on TapeLaunch / IGNIX and needs a separate confirmation.')}</Bullet>
+            </ul>
           </Sec>
 
           <Sec

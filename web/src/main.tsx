@@ -21,6 +21,7 @@ import { Library } from './pages/Library.tsx';
 import { NewBounty } from './pages/NewBounty.tsx';
 import { Guide } from './pages/Guide.tsx';
 import { Shop } from './pages/Shop.tsx';
+import { Token } from './pages/Token.tsx';
 import { Admin } from './pages/Admin.tsx';
 import { AdminCats } from './pages/AdminCats.tsx';
 
@@ -42,6 +43,7 @@ function App() {
   else if (a === 'walk') page = <Walk />;
   else if (a === 'guide') page = <Guide />;
   else if (a === 'shop') page = <Shop />;
+  else if (a === 'token') page = <Token />;
   else if (a === 'lab' && b === 'studio') page = <Studio />;
   else if (a === 'lab' && b === 'library') page = <Library />;
   else if (a === 'lab' && b === 'new') page = <NewBounty />;

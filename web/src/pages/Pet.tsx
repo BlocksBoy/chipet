@@ -21,7 +21,8 @@ import { cattributes, geneStory, petSeed, phenotypeOf, typeLabel } from '../chip
 import { getCloudSyncRev, isPublicLoading, subscribeCloudSync } from '../chipet/cloudSync.ts';
 import { maxBonds, social } from '../chipet/social.ts';
 import { ShareVisitModal } from '../chipet/ShareVisitModal.tsx';
-import { BEM_SKUS, bem } from '../chipet/bem.ts';
+import { CHIPET_SKUS, CHIPET_TICKER } from '../chipet/chipetToken.ts';
+import { payChipet } from '../chipet/payChipet.ts';
 import { both, plural, tr, txt, useLang, useT } from '../i18n.ts';
 import { aiPetTalk } from '../api.ts';
 import { useApp } from '../state.tsx';
@@ -35,7 +36,7 @@ function fmtCd(ms: number) {
 export function PetPage({ id, share: shareToken }: { id?: number; share?: string }) {
   const t = useT();
   const lang = useLang();
-  const { deployment, signer, run, notify } = useApp();
+  const { deployment, chainId, account, signer, run, notify } = useApp();
   const chipet = deployment?.chipet;
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
@@ -157,18 +158,17 @@ export function PetPage({ id, share: shareToken }: { id?: number; share?: string
   };
 
   const refill = () => {
-    try {
-      if (!bem.canAfford('energy')) {
-        fail(t('BEM 不够，去商店领取或充值', 'Not enough BEM. Claim or top up in the Shop'));
-        return;
-      }
-      bem.spendDemo('energy');
-      localChipet.refillEnergy(petId);
-      setNow(Date.now());
-      setTick((t) => t + 1);
-      pulse('happy');
-      flash(t(`能量回满 · 演示扣 ${BEM_SKUS.energy.price} BEM`, `Energy full · demo −${BEM_SKUS.energy.price} BEM`));
-    } catch (e) { fail(e); }
+    void (async () => {
+      try {
+        const paid = await payChipet('energy', { chainId, account, signer, run });
+        if (!paid) return;
+        localChipet.refillEnergy(petId);
+        setNow(Date.now());
+        setTick((n) => n + 1);
+        pulse('happy');
+        flash(t(`能量回满 · 销毁 ${CHIPET_SKUS.energy.price} ${CHIPET_TICKER}`, `Energy full · burned ${CHIPET_SKUS.energy.price} ${CHIPET_TICKER}`));
+      } catch (e) { fail(e); }
+    })();
   };
 
   /** 通电小游戏打完三关后结算，返回给小游戏展示的奖励文案。 */
@@ -399,7 +399,7 @@ export function PetPage({ id, share: shareToken }: { id?: number; share?: string
                   </Button>
                   {(feedLeft > 0 || energy < 40) && (
                     <Button size="lg" variant="ghost" icon={Coins} onClick={refill}>
-                      {t(`快充 ${BEM_SKUS.energy.price} BEM`, `Refill ${BEM_SKUS.energy.price} BEM`)}
+                      {t(`快充 ${CHIPET_SKUS.energy.price} ${CHIPET_TICKER}`, `Refill ${CHIPET_SKUS.energy.price} ${CHIPET_TICKER}`)}
                     </Button>
                   )}
                   <Button size="lg" variant="si" icon={Zap} disabled={playLeft > 0 || gameOpen} onClick={() => setGameOpen(true)}>

@@ -168,6 +168,13 @@ export const bem = {
   demoBal(): number {
     return load().demoBal;
   },
+  /** 演示 BEM 已兑成 CHIPET 后清零，避免两套余额并存。 */
+  clearDemoBal() {
+    const s = load();
+    if (s.demoBal === 0) return;
+    s.demoBal = 0;
+    save(s);
+  },
   bondSlots(): number {
     return load().bondSlots;
   },

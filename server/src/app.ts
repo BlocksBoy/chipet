@@ -28,6 +28,7 @@ import {
   listLeaderboardWithPending,
 } from './chipetWriteQueue.ts';
 import { getWalletBem, putWalletBem } from './chipetBem.ts';
+import { getWalletToken, putWalletToken } from './chipetToken.ts';
 import { getWalletPets, putWalletPets, type ChipetLocalPetDto } from './chipetWalletPets.ts';
 
 export interface AppDeps {
@@ -493,6 +494,43 @@ export function createApp(deps: AppDeps = {}) {
       return json(c, { ok: true, bem });
     } catch (e) {
       throw new HttpError(400, e instanceof Error ? e.message : 'invalid bem');
+    }
+  });
+
+  app.get('/api/chipet/token', (c) => {
+    const address = (c.req.query('address') ?? '').trim();
+    need(address, 'address');
+    try {
+      return json(c, getWalletToken(address));
+    } catch (e) {
+      throw new HttpError(400, e instanceof Error ? e.message : 'invalid address');
+    }
+  });
+
+  app.put('/api/chipet/token', async (c) => {
+    const b = await body<{
+      address?: string;
+      demoBal?: number;
+      burned?: number;
+      faucetDay?: string;
+      walkPassDay?: string;
+      migratedBem?: boolean;
+      log?: { at: number; sku: string; price: number; via: 'demo' | 'chain'; note?: string }[];
+    }>(c);
+    need(b.address, 'address');
+    try {
+      const token = putWalletToken({
+        address: String(b.address),
+        demoBal: b.demoBal,
+        burned: b.burned,
+        faucetDay: b.faucetDay,
+        walkPassDay: b.walkPassDay,
+        migratedBem: b.migratedBem,
+        log: b.log,
+      });
+      return json(c, { ok: true, token });
+    } catch (e) {
+      throw new HttpError(400, e instanceof Error ? e.message : 'invalid token');
     }
   });
 

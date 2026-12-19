@@ -17,7 +17,9 @@ import { heartOf } from '../chipet/heart.ts';
 import { ACT_ICON, actTone, PetCard, routeIdOf, timeAgo } from '../chipet/PetCard.tsx';
 import { getCloudSyncRev, isPublicLoading, subscribeCloudSync } from '../chipet/cloudSync.ts';
 import { getSocialRev, social, subscribeSocial, type QuestId } from '../chipet/social.ts';
-import { BEM_SKUS, bem } from '../chipet/bem.ts';
+import { bem } from '../chipet/bem.ts';
+import { CHIPET_SKUS, CHIPET_TICKER } from '../chipet/chipetToken.ts';
+import { payChipet } from '../chipet/payChipet.ts';
 
 const NAME_INPUT_ID = 'chipet-name';
 /** 敲到第 n 下时蛋的反应 */
@@ -53,7 +55,7 @@ const QUEST_ICON: Record<QuestId, ComponentType<LucideProps>> = {
 };
 
 export function Home() {
-  const { deployment, chain, account, connect, run, notify, signer, pub, refreshKey } = useApp();
+  const { deployment, chain, chainId, account, connect, run, notify, signer, pub, refreshKey } = useApp();
   const t = useT();
   const lang = useLang();
   const chipet = deployment?.chipet;
@@ -125,11 +127,15 @@ export function Home() {
     try {
       if (fancy) {
         if (bem.eggCredits() > 0) bem.consumeEggCredit();
-        else if (bem.canAfford('egg_fancy')) bem.spendDemo('egg_fancy');
         else {
-          notify('err', t('BEM 不够，去商店领取演示 BEM 或购买限定彩蛋', 'Not enough BEM. Claim demo BEM or buy a premium egg in the Shop'));
-          go('/shop');
-          return;
+          try {
+            const paid = await payChipet('egg_fancy', { chainId, account, signer, run });
+            if (!paid) return;
+          } catch {
+            notify('err', t('CHIPET 不够，去商店领取演示币或购买限定彩蛋', 'Not enough CHIPET. Claim demo tokens or buy a premium egg in the Shop'));
+            go('/shop');
+            return;
+          }
         }
       }
       // 免费普通蛋永远可本地敲，不强制连钱包；已连接且合约在线时才上链铸造
@@ -508,13 +514,13 @@ export function Home() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-copper/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-copper-dim">
                 <Coins className="size-3.5" />
-                BEM
+                CHIPET
               </div>
               <h3 className="mt-3 font-display text-xl font-bold text-balance text-ink sm:text-2xl">
-                {t('免费玩上头了？用 BEM 开限定', 'Hooked? Unlock more with BEM')}
+                {t('免费玩上头了？用 CHIPET 开限定', 'Hooked? Unlock more with CHIPET')}
               </h3>
               <p className="mt-2 max-w-md text-sm text-pretty text-mute">
-                {t('核心养成永远免费。右边四样才花 BEM——买的是更快、更稀有、多一个坑。', 'Core raising stays free. Only the four on the right spend BEM — faster, rarer, one more slot.')}
+                {t('核心养成永远免费。进阶消费花 CHIPET，花掉即销毁。', 'Core raising stays free. Premium spends burn CHIPET.')}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -524,10 +530,10 @@ export function Home() {
           </div>
           <ul className="grid grid-cols-2 gap-px border-t border-copper/15 bg-copper/10 lg:border-t-0 lg:border-l">
             {([
-              { sku: BEM_SKUS.egg_fancy, icon: Egg },
-              { sku: BEM_SKUS.energy, icon: Zap },
-              { sku: BEM_SKUS.fish5, icon: Fish },
-              { sku: BEM_SKUS.bond_slot, icon: Users },
+              { sku: CHIPET_SKUS.egg_fancy, icon: Egg },
+              { sku: CHIPET_SKUS.energy, icon: Zap },
+              { sku: CHIPET_SKUS.fish5, icon: Fish },
+              { sku: CHIPET_SKUS.bond_slot, icon: Users },
             ] as const).map(({ sku, icon: I }) => (
               <li key={sku.id}>
                 <button
@@ -537,7 +543,7 @@ export function Home() {
                 >
                   <span className="grid size-8 place-items-center rounded-xl bg-copper/12 text-copper"><I className="size-4" /></span>
                   <span className="font-display text-sm font-semibold text-ink">{txt(sku.title)}</span>
-                  <span className="mt-auto font-mono text-xs tabular-nums text-copper-dim">{sku.price} BEM</span>
+                  <span className="mt-auto font-mono text-xs tabular-nums text-copper-dim">{sku.price} {CHIPET_TICKER}</span>
                 </button>
               </li>
             ))}

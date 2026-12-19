@@ -10,6 +10,7 @@ import { getLocalPetsRev, localChipet, MOCK_CPU, subscribeLocalPets, type LocalP
 import { heartOf } from '../chipet/heart.ts';
 import { petSeed, phenotypeOf } from '../chipet/phenotype.ts';
 import { social } from '../chipet/social.ts';
+import { CHIPET_SKUS, CHIPET_TICKER, chipetToken } from '../chipet/chipetToken.ts';
 import { loadWalkBest, type WalkActor, type WalkCoat, type WalkerKind, type WalkState } from '../chipet/walkGame.ts';
 import { useT } from '../i18n.ts';
 
@@ -80,7 +81,9 @@ export function Walk() {
     if (runKey === paidRun) return;
     setPaidRun(runKey);
     try {
-      social.addFish(Math.min(5, hud.fish));
+      const cap = chipetToken.hasWalkPass() ? 8 : 5;
+      const got = chipetToken.hasWalkPass() ? hud.fish * 2 : hud.fish;
+      social.addFish(Math.min(cap, got));
     } catch {
       /* ignore */
     }
@@ -111,6 +114,9 @@ export function Walk() {
           <div className="flex flex-wrap items-center gap-2">
             <Tag tone="si">{t(`最佳 ${hud.best}`, `Best ${hud.best}`)}</Tag>
             {actor.demo && <Tag tone="faint">{t('演示猫', 'Demo cat')}</Tag>}
+            {chipetToken.hasWalkPass()
+              ? <Tag tone="copper">{t('夜场 · 鱼干翻倍', 'Night pass · double treats')}</Tag>
+              : <Button size="sm" variant="ghost" onClick={() => go('/shop')}>{t(`夜场 ${CHIPET_SKUS.walk_pass.price} ${CHIPET_TICKER}`, `Night pass ${CHIPET_SKUS.walk_pass.price} ${CHIPET_TICKER}`)}</Button>}
           </div>
         )}
       />

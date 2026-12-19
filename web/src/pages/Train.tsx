@@ -26,6 +26,9 @@ import { battleSfx } from '../chipet/sound.ts';
 import { SoundToggle } from '../chipet/SoundToggle.tsx';
 import { isOnchainPetKey, social, type PublicPet } from '../chipet/social.ts';
 import { both, plural, tr, txt, useLang, useT, type Txt } from '../i18n.ts';
+import { useApp } from '../state.tsx';
+import { CHIPET_SKUS, CHIPET_TICKER } from '../chipet/chipetToken.ts';
+import { payChipet } from '../chipet/payChipet.ts';
 
 const MOVE_ICON: ComponentType<LucideProps>[] = [Swords, Shield, WandSparkles];
 /** 合体技在招式位里的编号 */
@@ -419,6 +422,7 @@ interface Fight {
   busy: boolean;
   /** 战报存成函数，显示时才取文案：打到一半切换语言，旧战报也跟着变 */
   log: { n: number; say: () => string }[];
+  ranked?: boolean;
   end?: { result: 'win' | 'lose' | 'draw'; xp: number; ups: number; fish: number; level: number };
 }
 
@@ -724,6 +728,8 @@ export function Train() {
   const r = useRoute();
   const wide = useWide();
   const { address } = useAccount();
+  const { chainId, signer, run } = useApp();
+  const [ranked, setRanked] = useState(false);
   const [tick, setTick] = useState(0);
   const [rivalPage, setRivalPage] = useState(1);
   const [err, setErr] = useState('');
@@ -808,6 +814,16 @@ export function Train() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+    void (async () => {
+    if (ranked) {
+      try {
+        const paid = await payChipet('train_ranked', { chainId, account: address ?? null, signer, run });
+        if (!paid) return;
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : String(e));
+        return;
+      }
+    }
     try {
       localChipet.startBattle(me.id);
     } catch (e) {
@@ -836,16 +852,18 @@ export function Train() {
       fusion: f && partner ? { partner, f, roll: roll(f, seed, 'fuse', 1, FUSION), used: false } : undefined,
       busy: false,
       log: [],
+      ranked,
     });
     setTick((t) => t + 1);
     battleSfx.fightStart();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    })();
   };
 
   const finish = (f: Fight, forced?: 'lose') => {
     pendingMove.current = null;
     const result = forced ?? (f.myHp <= 0 && f.opHp <= 0 ? 'draw' : f.opHp <= 0 ? 'win' : 'lose');
-    const xp = xpFor(result, f.opp.level);
+    const xp = f.ranked && result === 'win' ? Math.round(xpFor(result, f.opp.level) * 1.5) : xpFor(result, f.opp.level);
     const { pet, ups } = localChipet.finishBattle(f.petId, result, xp);
     const { fish } = social.recordBattle({
       myId: f.petId,
@@ -1272,6 +1290,10 @@ export function Train() {
             {tired && <Link to={`/pet/${me.id}`} className="font-semibold text-copper-dim">{t('能量不足，去喂食 →', 'Low energy. Go feed it →')}</Link>}
           </div>
         )}
+        <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-ink">
+          <input type="checkbox" checked={ranked} onChange={(e) => setRanked(e.target.checked)} />
+          {t(`进阶场 · 每场销毁 ${CHIPET_SKUS.train_ranked.price} ${CHIPET_TICKER}，胜利经验 ×1.5`, `Ranked · burn ${CHIPET_SKUS.train_ranked.price} ${CHIPET_TICKER} per bout, win XP ×1.5`)}
+        </label>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-mute">
           <span className="flex items-center gap-1.5 font-semibold text-ink"><Cable className="size-3.5 text-gold-dim" />{t('助战线友', 'Wire pal')}</span>
           {bonds.length === 0 ? (

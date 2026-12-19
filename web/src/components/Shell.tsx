@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { CHAIN_LABEL, CHAINS, MAINNET_IDS } from '@tapearena/chain';
 import {
   Blocks, BookMarked, BookOpen, Check, ChevronDown, CircleAlert, CircleCheck, Code2, Coins, Cpu, ExternalLink, FlaskConical, Footprints, Home, Loader2, PenTool, Plus, Swords, TriangleAlert, Trophy, Users, Wallet, X as IconClose,
@@ -14,7 +14,7 @@ import { both, setLang, txt, useLang, useT } from '../i18n.ts';
 import { Button, cn } from './ui.tsx';
 import { ChainIcon } from './ChainIcon.tsx';
 import { WalletGuide } from './WalletGuide.tsx';
-import { bem } from '../chipet/bem.ts';
+import { chipetToken, getChipetTokenRev, subscribeChipetToken } from '../chipet/chipetToken.ts';
 
 /** 芯喵头像：芯片当脸，两侧引脚是胡须，额头的走线和过孔是花纹。和 public/favicon.svg 保持同一张图。 */
 export function Logo({ className = 'size-7' }: { className?: string }) {
@@ -244,6 +244,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const r = useRoute();
   const t = useT();
   const here = r.parts[0] ?? '';
+  useSyncExternalStore(subscribeChipetToken, getChipetTokenRev, getChipetTokenRev);
+  useEffect(() => { chipetToken.migrateBemOnce(); }, []);
 
   return (
     <div className="flex min-h-dvh min-w-0 flex-col overflow-x-clip">
@@ -281,8 +283,8 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
             <Link
               to="/shop"
-              title={t('BEM 商店', 'BEM Shop')}
-              aria-label={t('BEM 商店', 'BEM Shop')}
+              title={t('CHIPET 商店', 'CHIPET Shop')}
+              aria-label={t('CHIPET 商店', 'CHIPET Shop')}
               aria-current={here === 'shop' ? 'page' : undefined}
               className={cn(
                 'flex h-8 max-w-[4.5rem] shrink items-center gap-1 rounded-full border px-1.5 font-mono text-[11px] transition-colors sm:h-9 sm:max-w-none sm:gap-1.5 sm:px-2.5 sm:text-xs',
@@ -290,8 +292,8 @@ export function Shell({ children }: { children: ReactNode }) {
               )}
             >
               <Coins className="size-3.5 shrink-0" />
-              <span className="truncate tabular-nums">{bem.demoBal()}</span>
-              <span className="hidden sm:inline">BEM</span>
+              <span className="truncate tabular-nums">{chipetToken.demoBal()}</span>
+              <span className="hidden sm:inline">CHIPET</span>
             </Link>
             <NetworkSwitch />
             <WalletButton />
@@ -362,7 +364,8 @@ export function Shell({ children }: { children: ReactNode }) {
               <div className="font-mono text-[11px] text-faint">{t('资源', 'Resources')}</div>
               <ul className="mt-3 space-y-2 text-sm">
                 <li><Link to="/guide" className="inline-flex items-center gap-1.5 text-mute no-underline transition-colors hover:text-ink"><BookMarked className="size-3.5 shrink-0" />{t('玩法手册', 'Playbook')}</Link></li>
-                <li><Link to="/shop" className="inline-flex items-center gap-1.5 text-mute no-underline transition-colors hover:text-ink"><Coins className="size-3.5 shrink-0" />{t('BEM 商店', 'BEM Shop')}</Link></li>
+                <li><Link to="/shop" className="inline-flex items-center gap-1.5 text-mute no-underline transition-colors hover:text-ink"><Coins className="size-3.5 shrink-0" />{t('CHIPET 商店', 'CHIPET Shop')}</Link></li>
+                <li><Link to="/token" className="inline-flex items-center gap-1.5 text-mute no-underline transition-colors hover:text-ink"><Coins className="size-3.5 shrink-0" />{t('CHIPET 经济', 'CHIPET economy')}</Link></li>
                 <li><a href="https://tapeout.net/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-mute no-underline transition-colors hover:text-ink">{t('TapeOut 官网', 'TapeOut')}<ExternalLink className="size-3.5 shrink-0" /></a></li>
                 <li><a href={t('https://web3.okx.com/zh-hans/xlayer/build-x-series', 'https://web3.okx.com/xlayer/build-x-series')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-mute no-underline transition-colors hover:text-ink">X Layer TapeOut<ExternalLink className="size-3.5 shrink-0" /></a></li>
                 <li><a href={t('https://web3.okx.com/zh-hans/xlayer/hackathon-voting', 'https://web3.okx.com/xlayer/hackathon-voting')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-mute no-underline transition-colors hover:text-ink"><Trophy className="size-3.5 shrink-0" />{t('黑客松投票', 'Hackathon voting')}<ExternalLink className="size-3.5 shrink-0" /></a></li>

@@ -490,7 +490,7 @@ export function Plaza() {
       )}
       <p className="mt-2 text-right text-xs text-mute">
         <button type="button" className="font-semibold text-copper-dim hover:text-copper" onClick={() => go('/shop')}>
-          {t('鱼干不够？BEM 商店补一包 →', 'Low on treats? Buy a pack in the BEM Shop →')}
+          {t('鱼干不够？CHIPET 商店补一包 →', 'Low on treats? Buy a pack in the CHIPET Shop →')}
         </button>
       </p>
 
