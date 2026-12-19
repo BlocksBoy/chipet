@@ -627,7 +627,6 @@ export function Guide() {
                 <Bullet>{t('经济页按训练场胜场展示前 10 名候选。进阶场胜利会计入候选；常规对战仍免费。', 'The economy page lists the top 10 candidates by training wins. Ranked wins count toward the board; regular battles stay free.')}</Bullet>
                 <Bullet>{t('奖池还没注资，现在只展示候选，不会打出代币。', 'The prize pool is not funded yet. The board shows candidates only and pays no tokens.')}</Bullet>
                 <Bullet>{t(`发行前每天可领 ${CHIPET_FAUCET} 演示 CHIPET，用来试消耗和销毁。演示余额不是链上资产。`, `Before launch, claim ${CHIPET_FAUCET} demo CHIPET each day to try spends and burns. The demo balance is not an on-chain asset.`)}</Bullet>
-                <Bullet>{t('真正发币在 TapeLaunch / IGNIX 完成，需要另行确认。本站不代发，也不在发币前承诺兑换或发奖。', 'The actual launch happens on TapeLaunch / IGNIX and needs a separate confirmation. This site does not issue the token, and does not promise swaps or payouts before launch.')}</Bullet>
               </ul>
             </div>
             <div className="flex flex-wrap gap-2 pt-1">
