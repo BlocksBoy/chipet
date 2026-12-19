@@ -189,6 +189,10 @@ export function Guide() {
               <Bullet>{t('图鉴：收集物种与心脏电路', 'Dex: collect species and heart circuits')}</Bullet>
               <Bullet>{t('实验室：写 TapeHDL、打擂台悬赏（偏黑客松赛道）', 'Lab: write TapeHDL and compete on bounties (the hackathon track)')}</Bullet>
               <Bullet>{t('副心脏：擂台冠军电路焊进芯喵，对战功率 +1', 'Aux heart: weld a bounty-winning circuit onto your Chipet for +1 battle power')}</Bullet>
+              <Bullet>
+                <button type="button" className="font-semibold text-si-dim hover:text-si" onClick={() => scrollTo('token')}>{t('代币经济', 'Token economy')}</button>
+                {t('：$CHIPET 是玩法游戏币。进阶消费花掉即销毁，核心养成保持免费。', ' — $CHIPET is the play token. Premium spends burn it; core raising stays free.')}
+              </Bullet>
             </ul>
             <Callout>
               {t(
@@ -569,16 +573,68 @@ export function Guide() {
           <Sec
             id="token"
             icon={Coins}
-            title={t('代币经济：消耗、销毁与回流', 'Token economy: spend, burn, return')}
-            lead={t('参照作品发币模式：游戏币绑定 Chipet，交易税按发币时锁定的比例回流。', 'Modeled on work-bound launches: the game token is tied to Chipet, and trading tax returns on a split locked at launch.')}
+            title={t('代币经济：$CHIPET', 'Token economy: $CHIPET')}
+            lead={t('游戏币绑定 Chipet 玩法。花掉即销毁，交易税回流奖池、回购和创作者。', 'The game token is tied to Chipet play. Spends burn it, and trading tax returns to the prize pool, buybacks and the creator.')}
             action={<Button size="sm" icon={Coins} onClick={() => go('/token')}>{t('打开经济页', 'Open economy')}</Button>}
           >
-            <ul className="space-y-2">
-              <Bullet>{t('消耗即销毁。限定蛋、快充、鱼干、线友位、夜场、进阶场都烧掉 CHIPET。', 'Spends burn. Premium eggs, refills, fish, bond slots, night passes and ranked bouts all burn CHIPET.')}</Bullet>
-              <Bullet>{t(`交易税：${TAX_SPLIT.prize}% 日榜奖池，${TAX_SPLIT.buyback}% 回购销毁，${TAX_SPLIT.creator}% 创作者。`, `Trading tax: ${TAX_SPLIT.prize}% daily prize pool, ${TAX_SPLIT.buyback}% buyback and burn, ${TAX_SPLIT.creator}% creator.`)}</Bullet>
-              <Bullet>{t('奖池按训练场胜场展示前 10 名候选。真正发奖要等奖池注资，现在不会打出代币。', 'The board shows the top 10 by training wins. Payouts wait until the pool is funded; no tokens are sent yet.')}</Bullet>
-              <Bullet>{t('真正发币在 TapeLaunch / IGNIX 完成，需要另行确认。', 'The actual launch happens on TapeLaunch / IGNIX and needs a separate confirmation.')}</Bullet>
-            </ul>
+            <Callout>
+              {t(
+                '核心闭环永远免费。$CHIPET 只用于进阶消费，不锁孵化、养成、常规对战、遛猫、广场、图鉴和设计器。',
+                'The core loop stays free. $CHIPET is only for premium spends and never gates hatch, raising, regular battles, walks, Plaza, Dex or Studio.',
+              )}
+            </Callout>
+            <div>
+              <h4 className="font-display text-base font-bold text-ink">{t('三种资产，各管一件事', 'Three assets, three jobs')}</h4>
+              <ul className="mt-2 space-y-2">
+                <Bullet>{t('$CHIPET 是 Chipet 的游戏币，用来支付进阶消费。支付成功后这笔币销毁，不再回到流通。', '$CHIPET is Chipet\'s game token for premium spends. A successful payment burns that amount and takes it out of circulation.')}</Bullet>
+                <Bullet>{t('链上芯宠是收藏 NFT，和游戏币不是同一种资产。游戏币目前尚未发行，商店和经济页先用演示余额跑通消耗与销毁。', 'On-chain Chipets are collectible NFTs, a different asset from the game token. The token is not launched yet; Shop and the economy page use a demo balance to run spend-and-burn.')}</Bullet>
+                <Bullet>{t('BEM 是 TapeOut 代币，留作跨链入口。跨到 X Layer 后，发币完成即可换成 CHIPET；它不再直接购买商品。', 'BEM is the TapeOut token and stays the bridge on-ramp. After it reaches X Layer, it can swap into CHIPET once the token is live. BEM no longer buys items directly.')}</Bullet>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-display text-base font-bold text-ink">{t('闭环：免费玩，进阶再花，花掉就销毁', 'Loop: play free, spend when hooked, burn on spend')}</h4>
+              <ol className="mt-2 list-decimal space-y-2 pl-5">
+                <li>{t('先免费走完闭环：孵化、喂食、通电、常规对战、遛猫、广场、图鉴、设计器。', 'Finish the free loop first: hatch, feed, Power Play, regular battles, walks, Plaza, Dex and Studio.')}</li>
+                <li>{t('玩上头后再花 CHIPET：限定彩蛋、能量快充、鱼干礼包、扩线友位、遛猫夜场、训练场进阶场。价目见上一章，和商店一致。', 'When hooked, spend CHIPET on a premium egg, energy refill, fish pack, extra bond slot, night walk or ranked bout. Prices match the Shop chapter.')}</li>
+                <li>{t('每一笔进阶消费都销毁对应数量的 CHIPET。常规对战、免费闲逛和基础线友位不收这笔币。', 'Each premium spend burns that amount of CHIPET. Regular battles, free strolls and the base bond slots do not charge it.')}</li>
+                <li>{t('代币发行并产生交易后，交易税按下面的比例回流，用来养奖池、回购销毁和维持创作。', 'After launch and trading begins, the trading tax returns on the split below to fund the prize pool, buy back and burn, and support the creator.')}</li>
+              </ol>
+            </div>
+            <div>
+              <h4 className="font-display text-base font-bold text-ink">{t('交易税怎么分', 'How the trading tax splits')}</h4>
+              <p className="mt-2 text-mute">{t('比例在发币时锁定。现在代币还没发行，所以还没有真实交易税入账。', 'The split locks at launch. The token is not live yet, so no real trading tax is collected.')}</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                <div className="rounded-2xl bg-panel-2/70 px-3 py-3">
+                  <div className="font-display text-2xl font-bold tabular-nums text-ink">{TAX_SPLIT.prize}%</div>
+                  <div className="mt-1 font-semibold text-ink">{t('日榜奖池', 'Daily prize pool')}</div>
+                  <p className="mt-1 text-xs text-mute">{t('奖池注资后，按训练场胜场分给前 10 名。', 'Once funded, the pool pays the top 10 by training wins.')}</p>
+                </div>
+                <div className="rounded-2xl bg-panel-2/70 px-3 py-3">
+                  <div className="font-display text-2xl font-bold tabular-nums text-ink">{TAX_SPLIT.buyback}%</div>
+                  <div className="mt-1 font-semibold text-ink">{t('回购销毁', 'Buyback and burn')}</div>
+                  <p className="mt-1 text-xs text-mute">{t('买回 CHIPET 并销毁，和玩法消耗一起减少流通。', 'Buy CHIPET back and burn it, shrinking supply alongside play spends.')}</p>
+                </div>
+                <div className="rounded-2xl bg-panel-2/70 px-3 py-3">
+                  <div className="font-display text-2xl font-bold tabular-nums text-ink">{TAX_SPLIT.creator}%</div>
+                  <div className="mt-1 font-semibold text-ink">{t('创作者', 'Creator')}</div>
+                  <p className="mt-1 text-xs text-mute">{t('留给持续做玩法、内容和维护。', 'Reserved for ongoing play, content and upkeep.')}</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h4 className="font-display text-base font-bold text-ink">{t('日榜和现在能做什么', 'Daily board and what works today')}</h4>
+              <ul className="mt-2 space-y-2">
+                <Bullet>{t('经济页按训练场胜场展示前 10 名候选。进阶场胜利会计入候选；常规对战仍免费。', 'The economy page lists the top 10 candidates by training wins. Ranked wins count toward the board; regular battles stay free.')}</Bullet>
+                <Bullet>{t('奖池还没注资，现在只展示候选，不会打出代币。', 'The prize pool is not funded yet. The board shows candidates only and pays no tokens.')}</Bullet>
+                <Bullet>{t(`发行前每天可领 ${CHIPET_FAUCET} 演示 CHIPET，用来试消耗和销毁。演示余额不是链上资产。`, `Before launch, claim ${CHIPET_FAUCET} demo CHIPET each day to try spends and burns. The demo balance is not an on-chain asset.`)}</Bullet>
+                <Bullet>{t('真正发币在 TapeLaunch / IGNIX 完成，需要另行确认。本站不代发，也不在发币前承诺兑换或发奖。', 'The actual launch happens on TapeLaunch / IGNIX and needs a separate confirmation. This site does not issue the token, and does not promise swaps or payouts before launch.')}</Bullet>
+              </ul>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button size="sm" icon={Coins} onClick={() => go('/token')}>{t('看余额和日榜', 'See balance and board')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => go('/shop')}>{t('去商店', 'Go to Shop')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => scrollTo('shop')}>{t('看免费与价目', 'Free loop and prices')}</Button>
+            </div>
           </Sec>
 
           <Sec

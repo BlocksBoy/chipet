@@ -250,13 +250,13 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh min-w-0 flex-col overflow-x-clip">
       <header className="sticky top-0 z-20 border-b border-line/70 bg-panel/75 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 min-w-0 max-w-[1180px] items-center gap-1.5 px-3 sm:h-16 sm:gap-2 sm:px-5 lg:gap-3 lg:px-7">
+        <div className="mx-auto flex h-14 min-w-0 max-w-[1360px] items-center gap-1.5 px-3 sm:h-16 sm:gap-2 sm:px-5 lg:gap-3 lg:px-7">
           <Link to="/" aria-label="Chipet" className="flex shrink-0 items-center gap-2 font-display text-[20px] font-bold text-ink no-underline">
             <Logo className="size-7 sm:size-[34px]" /><span className="hidden sm:inline">Chipet</span>
             <span className="hidden rounded-full bg-si/10 px-2 py-0.5 font-sans text-[11px] font-medium text-si-dim 2xl:inline">{t('芯宠', 'chip pets')}</span>
           </Link>
           {/* 桌面顶栏；文案从 xl 起显示，避免 6 项挤爆右侧工具区 */}
-          <nav className="hidden min-w-0 shrink gap-0.5 overflow-hidden rounded-full bg-panel-2/70 p-1 md:flex">
+          <nav className="hidden shrink-0 gap-0.5 rounded-full bg-panel-2/70 px-2 py-1 md:flex">
             {NAV.map(({ to, key, label, icon: I }) => (
               <Link key={key} to={to} title={txt(label)} aria-label={txt(label)} className={cn(
                 'flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-[13px] whitespace-nowrap no-underline transition-colors xl:gap-1.5 xl:px-2.5 xl:text-sm',
