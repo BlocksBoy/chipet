@@ -8,7 +8,7 @@ import { fetchChipetLeaderboard, type ChipetLeaderboardItemDto } from '../api.ts
 import { PetAvatar } from '../chipet/PetAvatar.tsx';
 import { petSeed, type Rarity } from '../chipet/phenotype.ts';
 import {
-  CHIPET_HOLDER_MIN, CHIPET_SKU_LIST, CHIPET_TICKER, TAPELAUNCH_URL, TAX_SPLIT,
+  CHIPET_SKU_LIST, CHIPET_TICKER,
   chipetLive, chipetToken, getChipetTokenRev, subscribeChipetToken,
 } from '../chipet/chipetToken.ts';
 
@@ -56,21 +56,6 @@ export function Token() {
           <p className="mt-2 text-xs text-mute">{t('发币在 TapeLaunch / IGNIX 完成，本页不代发。', 'Launch happens on TapeLaunch / IGNIX. This page does not issue the token.')}</p>
         </Panel>
       </div>
-
-      <SectionTitle className="mt-10" icon={Coins} title={t('发币参数', 'Launch parameters')} desc={t('下列分配在发币时锁定。真正发币需要另行确认。', 'The split below is locked at launch. Issuing the token needs a separate confirmation.')} />
-      <Panel className="mt-4 p-5">
-        <ul className="grid gap-2 text-sm sm:grid-cols-2">
-          <li>{t('名称 Chipet · 代号 CHIPET · 链 X Layer', 'Name Chipet · ticker CHIPET · chain X Layer')}</li>
-          <li>{t('计价 OKB 联合曲线，毕业后进入 Uniswap 并锁定流动性', 'OKB bonding curve; graduates to Uniswap with locked liquidity')}</li>
-          <li>{t(`交易税 ${TAX_SPLIT.prize}% 日榜奖池`, `Tax ${TAX_SPLIT.prize}% daily prize pool`)}</li>
-          <li>{t(`交易税 ${TAX_SPLIT.buyback}% 回购销毁`, `Tax ${TAX_SPLIT.buyback}% buyback and burn`)}</li>
-          <li>{t(`交易税 ${TAX_SPLIT.creator}% 创作者`, `Tax ${TAX_SPLIT.creator}% creator`)}</li>
-          <li>{t(`持有 ≥ ${CHIPET_HOLDER_MIN} 显示持芯人`, `Hold ≥ ${CHIPET_HOLDER_MIN} to show the holder badge`)}</li>
-        </ul>
-        <div className="mt-4">
-          <Button size="sm" variant="ghost" onClick={() => window.open(TAPELAUNCH_URL, '_blank', 'noopener,noreferrer')}>{t('打开 TapeLaunch', 'Open TapeLaunch')}</Button>
-        </div>
-      </Panel>
 
       <SectionTitle className="mt-10" icon={Flame} title={t('消耗价目', 'Spend prices')} />
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
