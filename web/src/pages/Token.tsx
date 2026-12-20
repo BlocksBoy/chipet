@@ -53,7 +53,7 @@ export function Token() {
         <Panel className="p-5">
           <div className="font-mono text-[11px] text-faint">{t('发行状态', 'Launch')}</div>
           <div className="mt-2"><Tag tone={live ? 'si' : 'copper'}>{live ? t('合约已配置', 'Contract set') : t('待发行', 'Not launched')}</Tag></div>
-          <p className="mt-2 text-xs text-mute">{t('发币在 TapeLaunch / IGNIX 完成，本页不代发。', 'Launch happens on TapeLaunch / IGNIX. This page does not issue the token.')}</p>
+          <p className="mt-2 text-xs text-mute">{t('代币模型还在研究中，发币在 BSC / X Layer 链上完成。', 'The token model is still under study. Launch happens on-chain on BSC / X Layer.')}</p>
         </Panel>
       </div>
 
