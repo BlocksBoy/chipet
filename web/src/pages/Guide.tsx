@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import {
   BookOpen, Cable, Cat, Coins, Cpu, Egg, ExternalLink, Fish, FlaskConical, Footprints, Hand, HeartPulse, Sparkles, Swords, Trophy, Users, Volume2, Zap,
   type LucideProps,
 } from 'lucide-react';
 import { Button, PAGE, PageHeader, Panel, SectionTitle, Tag, cn } from '../components/ui.tsx';
 import { Link, go, useRoute } from '../router.tsx';
-import { both, txt, useT, type Txt } from '../i18n.ts';
+import { both, txt, useLang, useT, type Txt } from '../i18n.ts';
 import { BATTLE_ENERGY } from '../chipet/store.ts';
 import { AUX_HEART_POWER, MOOD_HP, MOVES } from '../chipet/battle.ts';
 import { BOND_SLOTS_DEFAULT, BOND_SLOTS_MAX } from '../chipet/bem.ts';
@@ -27,13 +27,6 @@ const TOC: { id: SecId; label: Txt; icon: ComponentType<LucideProps> }[] = [
   { id: 'token', label: both('代币经济', 'Token economy'), icon: Coins },
   { id: 'network', label: both('网络', 'Network'), icon: Cpu },
 ];
-
-function scrollTo(id: SecId) {
-  go(`/guide/${id}`);
-  requestAnimationFrame(() => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-}
 
 function Sec({ id, icon: I, title, lead, children, action }: {
   id: SecId;
@@ -69,35 +62,174 @@ function Callout({ tone = 'si', children }: { tone?: 'si' | 'copper' | 'gold'; c
 
 export function Guide() {
   const t = useT();
+  const lang = useLang();
   const r = useRoute();
   const active = (TOC.find((s) => s.id === r.parts[1])?.id ?? 'overview') as SecId;
   const [here, setHere] = useState<SecId>(active);
-  const tocRef = useRef<HTMLElement>(null);
+  const tocListRef = useRef<HTMLUListElement>(null);
+  const scrollingRef = useRef(false);
+  const scrollAnimRef = useRef(0);
+  const [ind, setInd] = useState<{ x: number; y: number; w: number; h: number; ready: boolean; animate: boolean }>({
+    x: 0, y: 0, w: 0, h: 0, ready: false, animate: false,
+  });
+
+  const cancelScrollAnim = useCallback(() => {
+    if (scrollAnimRef.current) {
+      cancelAnimationFrame(scrollAnimRef.current);
+      scrollAnimRef.current = 0;
+    }
+    scrollingRef.current = false;
+  }, []);
+
+  const animateScrollTo = useCallback((id: SecId) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    cancelScrollAnim();
+
+    const offset = window.matchMedia('(min-width: 1024px)').matches ? 112 : 120;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const targetY = Math.min(maxY, Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset));
+    const startY = window.scrollY;
+    const delta = targetY - startY;
+
+    if (Math.abs(delta) < 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo(0, targetY);
+      return;
+    }
+
+    // 线性平滑滚动：时长随距离线性缩放，减速柔和无回弹
+    const duration = Math.min(480, Math.max(220, Math.abs(delta) * 0.22));
+    const t0 = performance.now();
+    scrollingRef.current = true;
+
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / duration);
+      // 轻柔线性减速（比原生 ease-in-out 更跟手、更线性）
+      const eased = 1 - (1 - p) * (1 - p);
+      window.scrollTo(0, startY + delta * eased);
+      if (p < 1) {
+        scrollAnimRef.current = requestAnimationFrame(step);
+      } else {
+        scrollAnimRef.current = 0;
+        scrollingRef.current = false;
+      }
+    };
+    scrollAnimRef.current = requestAnimationFrame(step);
+  }, [cancelScrollAnim]);
+
+  const scrollTo = (id: SecId) => {
+    setHere(id);
+    if (r.parts[1] !== id) {
+      go(`/guide/${id}`);
+    } else {
+      animateScrollTo(id);
+    }
+  };
 
   useEffect(() => {
     const id = (TOC.find((s) => s.id === r.parts[1])?.id ?? 'overview') as SecId;
     setHere(id);
     if (r.parts[1]) {
-      const t0 = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-      return () => window.clearTimeout(t0);
+      const t0 = window.setTimeout(() => animateScrollTo(id), 40);
+      return () => {
+        window.clearTimeout(t0);
+        cancelScrollAnim();
+      };
     }
-  }, [r.parts[1]]);
+    return cancelScrollAnim;
+  }, [r.parts[1], animateScrollTo, cancelScrollAnim]);
 
   useEffect(() => {
-    const els = TOC.map((s) => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
-    if (!els.length) return;
-    const io = new IntersectionObserver((entries) => {
-      const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (top?.target.id) setHere(top.target.id as SecId);
-    }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.2, 0.6] });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+    let raf = 0;
+    const sync = () => {
+      raf = 0;
+      if (scrollingRef.current) return;
+      const els = TOC.map((s) => ({ id: s.id, el: document.getElementById(s.id) }))
+        .filter((x): x is { id: SecId; el: HTMLElement } => Boolean(x.el));
+      if (!els.length) return;
 
-  // 移动端横滑目录：当前章滚到中间，避免夹在两边看不见
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setHere(els[els.length - 1]!.id);
+        return;
+      }
+
+      // 与 Sec 的 scroll-mt-[7.5rem] (120px) / lg:scroll-mt-28 (112px) 对齐，略留余量
+      const anchor = 140;
+      let current: SecId = els[0]!.id;
+      for (const { id, el } of els) {
+        if (el.getBoundingClientRect().top <= anchor) {
+          current = id;
+        } else {
+          break;
+        }
+      }
+      setHere(current);
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(sync);
+    };
+    const onUserInterrupt = () => {
+      if (scrollingRef.current) cancelScrollAnim();
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('wheel', onUserInterrupt, { passive: true });
+    window.addEventListener('touchstart', onUserInterrupt, { passive: true });
+    sync();
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('wheel', onUserInterrupt);
+      window.removeEventListener('touchstart', onUserInterrupt);
+    };
+  }, [cancelScrollAnim]);
+
+  // 测量当前高亮项的位置，驱动平滑滑块；切换语言或缩放窗口时自动重算
+  const measureInd = useCallback((animate: boolean) => {
+    const ul = tocListRef.current;
+    if (!ul) return;
+    const btn = ul.querySelector<HTMLButtonElement>(`button[data-sec="${here}"]`);
+    if (!btn) return;
+    const ulRect = ul.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    setInd((prev) => ({
+      x: btnRect.left - ulRect.left - ul.clientLeft + ul.scrollLeft,
+      y: btnRect.top - ulRect.top - ul.clientTop + ul.scrollTop,
+      w: btnRect.width,
+      h: btnRect.height,
+      ready: true,
+      animate: prev.ready && animate,
+    }));
+  }, [here]);
+
+  useLayoutEffect(() => {
+    measureInd(true);
+  }, [measureInd, lang]);
+
   useEffect(() => {
-    const btn = tocRef.current?.querySelector<HTMLButtonElement>('button[aria-current="true"]');
-    btn?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    const ul = tocListRef.current;
+    if (!ul) return;
+    const ro = new ResizeObserver(() => measureInd(false));
+    ro.observe(ul);
+    return () => ro.disconnect();
+  }, [measureInd]);
+
+  // 移动端横滑目录：仅滚动目录容器自身，避免影响整页滚动
+  useEffect(() => {
+    const ul = tocListRef.current;
+    if (!ul || ul.scrollWidth <= ul.clientWidth + 2) return;
+    const btn = ul.querySelector<HTMLButtonElement>(`button[data-sec="${here}"]`);
+    if (!btn) return;
+    const ulRect = ul.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const btnLeft = btnRect.left - ulRect.left + ul.scrollLeft;
+    const targetLeft = btnLeft - (ul.clientWidth - btnRect.width) / 2;
+    ul.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
   }, [here]);
 
   const triangle = useMemo(() => ([
@@ -122,7 +254,6 @@ export function Guide() {
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         {/* 手机：贴在顶栏下的单行横滑；桌面：左侧竖栏。内边距放在 ul 上，避免胶囊被裁半截 */}
         <nav
-          ref={tocRef}
           aria-label={t('目录', 'Contents')}
           className={cn(
             'sticky z-10 w-full min-w-0 max-w-full',
@@ -132,9 +263,10 @@ export function Guide() {
           )}
         >
           <ul
+            ref={tocListRef}
             className={cn(
               // py 给描边留空：overflow 横滑会裁掉 ring 外圈，改用 border 并垫一点上下
-              'flex w-full min-w-0 gap-1.5 overflow-x-auto overscroll-x-contain touch-pan-x scroll-px-4 py-0.5',
+              'relative flex w-full min-w-0 gap-1.5 overflow-x-auto overscroll-x-contain touch-pan-x scroll-px-4 py-0.5',
               'px-4 sm:scroll-px-7 sm:px-7',
               '[-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
               // 右侧淡出提示还能往右滑，避免硬裁切观感
@@ -143,18 +275,35 @@ export function Guide() {
               'lg:px-2 lg:scroll-px-0 lg:[mask-image:none] lg:touch-auto',
             )}
           >
+            {/* 线性平滑滑块：跟随当前章节无缝滑动，无弹跳抖动 */}
+            <li
+              aria-hidden
+              style={{
+                transform: `translate3d(${ind.x}px, ${ind.y}px, 0)`,
+                width: ind.w,
+                height: ind.h,
+                opacity: ind.ready ? 1 : 0,
+              }}
+              className={cn(
+                'pointer-events-none absolute top-0 left-0 z-0 rounded-full border border-si/40 bg-si/15 will-change-transform lg:rounded-2xl',
+                ind.animate
+                  ? 'transition-[transform,width,height,opacity] duration-200 ease-linear motion-reduce:transition-none'
+                  : 'transition-opacity duration-150',
+              )}
+            />
             {TOC.map(({ id, label, icon: I }) => (
-              <li key={id} className="shrink-0 lg:w-full">
+              <li key={id} className="relative z-10 shrink-0 lg:w-full">
                 <button
                   type="button"
+                  data-sec={id}
                   onClick={() => scrollTo(id)}
                   aria-current={here === id ? 'true' : undefined}
                   className={cn(
-                    'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[12px] whitespace-nowrap transition-colors sm:text-[13px]',
+                    'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[12px] whitespace-nowrap transition-colors duration-200 ease-linear sm:text-[13px]',
                     'lg:w-full lg:justify-start lg:rounded-2xl',
                     here === id
-                      ? 'border-si/40 bg-si/15 font-semibold text-si-dim'
-                      : 'border-line bg-panel text-mute lg:border-transparent hover:border-line hover:text-ink',
+                      ? 'border-transparent bg-transparent font-semibold text-si-dim'
+                      : 'border-line bg-panel text-mute lg:border-transparent lg:bg-transparent hover:border-line hover:text-ink',
                   )}
                 >
                   <I className="size-3.5 shrink-0" />
