@@ -1,5 +1,7 @@
 # Chipet · 芯宠
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+
 TapeOut 黑客松项目：每只芯宠绑定一枚链上电路身份。可在浏览器本地演示，也可在 **X Layer** / **BSC** 连接钱包，走链上孵化、喂食与玩耍。
 
 线上站点：[chipet.web3book.io](https://chipet.web3book.io)
@@ -69,4 +71,4 @@ deploy/              弗吉尼亚静态站部署脚本（chipet.web3book.io）
 
 ## License
 
-MIT
+Released under the [MIT License](LICENSE).
