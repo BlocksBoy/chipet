@@ -115,6 +115,10 @@ describe('walletUsers', () => {
       rechargeBem: '0',
       treasuryBal: '0',
       scannedTo: '10',
+      scannedFrom: '0',
+      scanMode: 'incremental',
+      complete: true,
+      head: '10',
       rpcHost: 'test',
       note: 'x',
     }, 196);

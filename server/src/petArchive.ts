@@ -1,6 +1,7 @@
 /**
  * 芯宠全量存档：链上宠物属性落 SQLite，供运营列表分页与历史追溯。
  */
+import type { SQLInputValue } from 'node:sqlite';
 import { getAdminDb } from './adminDb.ts';
 
 export type ArchivedPet = {
@@ -187,9 +188,9 @@ export type PetArchiveListOpts = {
   excludeOwner?: string | null;
 };
 
-function buildPetWhere(opts?: PetArchiveListOpts): { sql: string; params: unknown[] } {
+function buildPetWhere(opts?: PetArchiveListOpts): { sql: string; params: SQLInputValue[] } {
   const parts: string[] = [];
-  const params: unknown[] = [];
+  const params: SQLInputValue[] = [];
   if (opts?.chainId != null) {
     parts.push('chain_id = ?');
     params.push(opts.chainId);

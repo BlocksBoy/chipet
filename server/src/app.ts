@@ -571,6 +571,10 @@ export function createApp(deps: AppDeps = {}) {
         rechargeBem: '0',
         treasuryBal: '0',
         scannedTo: '0',
+        scannedFrom: '0',
+        scanMode: 'noop',
+        complete: false,
+        head: '0',
         rpcHost: '',
         note: '尚无快照。点「增量入库」启动后台扫链（首次会全量分片）。',
       }, chainId);
