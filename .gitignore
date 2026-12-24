@@ -10,7 +10,7 @@ contracts/broadcast/
 .DS_Store
 server/data/
 .cache
-.cache
+.cursor/
 docs/
 deploy/
 web/dist-deweb
